@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jaya Soku — Cashflow Manager</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f5;
+    --bg3: #eeeeee;
+    --text: #1a1a1a;
+    --text2: #555555;
+    --text3: #888888;
+    --border: #e0e0e0;
+    --border2: #cccccc;
+    --green: #27500A;
+    --green-bg: #EAF3DE;
+    --red: #791F1F;
+    --red-bg: #FCEBEB;
+    --amber: #633806;
+    --amber-bg: #FAEEDA;
+    --blue: #0C447C;
+    --blue-bg: #E6F1FB;
+    --gray: #444441;
+    --gray-bg: #F1EFE8;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1e;
+      --bg2: #2a2a2a;
+      --bg3: #333333;
+      --text: #f0f0f0;
+      --text2: #aaaaaa;
+      --text3: #777777;
+      --border: #3a3a3a;
+      --border2: #4a4a4a;
+      --green: #C0DD97;
+      --green-bg: #173404;
+      --red: #F7C1C1;
+      --red-bg: #501313;
+      --amber: #FAC775;
+      --amber-bg: #412402;
+      --blue: #B5D4F4;
+      --blue-bg: #042C53;
+      --gray: #D3D1C7;
+      --gray-bg: #2C2C2A;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-logo { font-size: 18px; font-weight: 600; }
+  .header-sub { font-size: 12px; color: var(--text3); }
+
+  /* TABS */
+  .tabs {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text2);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab:hover:not(.active) { color: var(--text); background: var(--bg2); }
+
+  /* MAIN */
+  .main { max-width: 700px; margin: 0 auto; padding: 16px 12px 80px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* STATS */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 500px) {
+    .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .stat-val { font-size: 17px; font-weight: 600; }
+  .green { color: var(--green); }
+  .red { color: var(--red); }
+  .amber { color: var(--amber); }
+
+  /* CARD */
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* FORM */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-row.one { grid-template-columns: 1fr; }
+  @media (max-width: 480px) {
+    .form-row, .form-row.three { grid-template-columns: 1fr; }
+  }
+  label {
+    font-size: 12px;
+    color: var(--text2);
+    display: block;
+    margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%;
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus { border-color: var(--text2); }
+  input[readonly] { background: var(--bg2); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: transparent;
+    color: var(--text);
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg2); }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .btn.primary:hover { opacity: 0.85; }
+  .btn.danger { color: var(--red); border-color: var(--red-bg); }
+  .btn.danger:hover { background: var(--red-bg); }
+  .btn.success { color: var(--green); border-color: var(--green-bg); }
+  .btn.success:hover { background: var(--green-bg); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    padding: 7px 10px;
+    border-bottom: 0.5px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 10px;
+    border-bottom: 0.5px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg2); }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge.green { background: var(--green-bg); color: var(--green); }
+  .badge.red { background: var(--red-bg); color: var(--red); }
+  .badge.amber { background: var(--amber-bg); color: var(--amber); }
+  .badge.blue { background: var(--blue-bg); color: var(--blue); }
+  .badge.gray { background: var(--gray-bg); color: var(--gray); }
+
+  /* DEBT CARD */
+  .debt-card {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    margin-bottom: 10px;
+    background: var(--bg);
+  }
+  .debt-card.overdue { border-color: #F0997B; }
+  .debt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .debt-name { font-weight: 600; font-size: 15px; }
+  .debt-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .fee-slots {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin: 10px 0;
+  }
+  .fee-slot {
+    text-align: center;
+    padding: 5px 2px;
+    border-radius: var(--radius);
+    font-size: 10px;
+  }
+  .fee-slot .day { font-weight: 600; font-size: 11px; }
+  .fee-slot .amt { color: var(--text3); font-size: 10px; }
+  .fee-slot.past { background: var(--red-bg); }
+  .fee-slot.past .day { color: var(--red); }
+  .fee-slot.current { background: var(--amber-bg); }
+  .fee-slot.current .day { color: var(--amber); }
+  .fee-slot.future { background: var(--bg2); }
+  .debt-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* MISC */
+  .empty {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text3);
+    font-size: 13px;
+  }
+  .note {
+    font-size: 12px;
+    color: var(--text2);
+    padding: 8px 12px;
+    background: var(--bg2);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .section-head h3 { font-size: 14px; font-weight: 500; }
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-row select, .filter-row input {
+    width: auto;
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  hr { border: none; border-top: 0.5px solid var(--border); margin: 12px 0; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <i class="ti ti-bolt" style="font-size:22px"></i>
+  <div>
+    <div class="header-logo">Jaya Soku</div>
+    <div class="header-sub">Cashflow & Hutang Manager</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('dashboard')">
+    <i class="ti ti-layout-dashboard"></i> Dashboard
+  </button>
+  <button class="tab" onclick="switchTab('transaksi')">
+    <i class="ti ti-arrows-exchange"></i> Transaksi
+  </button>
+  <button class="tab" onclick="switchTab('hutang')">
+    <i class="ti ti-users"></i> Hutang
+  </button>
+  <button class="tab" onclick="switchTab('laporan')">
+    <i class="ti ti-chart-bar"></i> Laporan
+  </button>
+</div>
+
+<div class="main">
+
+  <!-- ======== DASHBOARD ======== -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="stat-grid" id="stats-grid"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <i class="ti ti-clock-hour-4"></i> Transaksi terbaru
+      </div>
+      <div class="table-wrap" id="recent-tx"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <i class="ti ti-alert-circle"></i> Hutang kena admin keterlambatan
+      </div>
+      <div class="table-wrap" id="due-debts"></div>
+    </div>
+  </div>
+
+  <!-- ======== TRANSAKSI ======== -->
+  <div class="panel" id="panel-transaksi">
+    <div class="card">
+      <div class="card-title">
+        <i class="ti ti-plus"></i> Tambah transaksi
+      </div>
+      <div class="form-row three">
+        <div>
+          <label>Tanggal</label>
+          <input type="date" id="tx-date">
+        </div>
+        <div>
+          <label>Kategori</label>
+          <select id="tx-cat">
+            <option value="pulsa">Pulsa</option>
+            <option value="ewallet">E-Wallet</option>
+            <option value="game">Top Up Game</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label>Jenis</label>
+          <select id="tx-type">
+            <option value="pemasukan">Pemasukan</option>
+            <option value="pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Keterangan</label>
+          <input type="text" id="tx-desc" placeholder="cth: Dana 50k — Budi">
+        </div>
+        <div>
+          <label>Jumlah (Rp)</label>
+          <input type="number" id="tx-amount" placeholder="50000" inputmode="numeric">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="addTransaction()">
+          <i class="ti ti-plus"></i> Tambah
+        </button>
+        <button class="btn" onclick="clearTxForm()">Batal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h3>Riwayat transaksi</h3>
+        <div class="filter-row">
+          <select id="filter-cat" onchange="renderTransaksi()">
+            <option value="">Semua kategori</option>
+            <option value="pulsa">Pulsa</option>
+            <option value="ewallet">E-Wallet</option>
+            <option value="game">Game</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+          <select id="filter-type" onchange="renderTransaksi()">
+            <option value="">Semua jenis</option>
+            <option value="pemasukan">Pemasukan</option>
+            <option value="pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap" id="tx-table"></div>
+    </div>
+  </div>
+
+  <!-- ======== HUTANG ======== -->
+  <div class="panel" id="panel-hutang">
+    <div class="note">
+      <i class="ti ti-info-circle"></i>
+      <strong>Sistem admin keterlambatan:</strong> +Rp1.000 per 5 hari setelah tanggal beli.
+      Hari ke-5 = +1k &bull; ke-10 = +2k &bull; ke-15 = +3k &bull; ke-20 = +4k &bull; dst.
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <i class="ti ti-user-plus"></i> Catat hutang baru
+      </div>
+      <div class="form-row three">
+        <div>
+          <label>Nama pembeli</label>
+          <input type="text" id="d-name" placeholder="Budi">
+        </div>
+        <div>
+          <label>Produk</label>
+          <select id="d-product">
+            <option value="Dana">Dana</option>
+            <option value="GoPay">GoPay</option>
+            <option value="OVO">OVO</option>
+            <option value="ShopeePay">ShopeePay</option>
+            <option value="Pulsa">Pulsa</option>
+            <option value="Game">Top Up Game</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label>Tanggal beli</label>
+          <input type="date" id="d-date">
+        </div>
+      </div>
+      <div class="form-row three">
+        <div>
+          <label>Nominal produk (Rp)</label>
+          <input type="number" id="d-nominal" placeholder="10000" inputmode="numeric" oninput="calcDebt()">
+        </div>
+        <div>
+          <label>Admin awal (Rp)</label>
+          <input type="number" id="d-admin" placeholder="2000" inputmode="numeric" oninput="calcDebt()">
+        </div>
+        <div>
+          <label>Total tagihan awal</label>
+          <input type="number" id="d-total" readonly placeholder="12000">
+        </div>
+      </div>
+      <div class="form-row one">
+        <div>
+          <label>Catatan (opsional)</label>
+          <input type="text" id="d-note" placeholder="cth: Titip ke kakak">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="addDebt()">
+          <i class="ti ti-plus"></i> Catat hutang
+        </button>
+        <button class="btn" onclick="clearDebtForm()">Batal</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h3>Daftar hutang</h3>
+      <div class="filter-row">
+        <select id="filter-debt-status" onchange="renderHutang()">
+          <option value="aktif">Aktif</option>
+          <option value="lunas">Lunas</option>
+          <option value="">Semua</option>
+        </select>
+      </div>
+    </div>
+    <div id="debt-list"></div>
+  </div>
+
+  <!-- ======== LAPORAN ======== -->
+  <div class="panel" id="panel-laporan">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-calendar"></i> Filter periode</div>
+      <div class="form-row">
+        <div>
+          <label>Dari tanggal</label>
+          <input type="date" id="rep-from" onchange="renderLaporan()">
+        </div>
+        <div>
+          <label>Sampai tanggal</label>
+          <input type="date" id="rep-to" onchange="renderLaporan()">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="setThisMonth()">Bulan ini</button>
+        <button class="btn" onclick="setAllTime()">Semua waktu</button>
+      </div>
+    </div>
+
+    <div class="stat-grid" id="rep-stats"></div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-chart-bar"></i> Ringkasan per kategori</div>
+      <div class="table-wrap" id="rep-cat"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-list"></i> Detail transaksi</div>
+      <div class="table-wrap" id="rep-detail"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+let state = { transactions: [], debts: [] };
+
+function save() {
+  try { localStorage.setItem('jayasoku_v1', JSON.stringify(state)); } catch(e) {}
+}
+function load() {
+  try {
+    const d = localStorage.getItem('jayasoku_v1');
+    if (d) state = JSON.parse(d);
+  } catch(e) {}
+}
+
+// ==================== UTILS ====================
+function fmt(n) {
+  return 'Rp' + Number(n).toLocaleString('id-ID');
+}
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+function daysDiff(from, to) {
+  return Math.max(0, Math.floor((new Date(to) - new Date(from)) / (1000 * 60 * 60 * 24)));
+}
+function calcAdminFee(buyDate) {
+  const d = daysDiff(buyDate, today());
+  if (d < 5) return 0;
+  return Math.floor(d / 5) * 1000;
+}
+function feeSlots(buyDate) {
+  const d = daysDiff(buyDate, today());
+  const slots = [];
+  for (let i = 1; i <= 5; i++) {
+    const threshold = i * 5;
+    let status = 'future';
+    if (d >= threshold) status = 'past';
+    else if (d >= threshold - 5) status = 'current';
+    slots.push({ day: i * 5, fee: i * 1000, status });
+  }
+  return slots;
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ==================== TABS ====================
+function switchTab(t) {
+  const names = ['dashboard', 'transaksi', 'hutang', 'laporan'];
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', names[i] === t);
+  });
+  document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+  document.getElementById('panel-' + t).classList.add('active');
+  const renders = { dashboard: renderDashboard, transaksi: renderTransaksi, hutang: renderHutang, laporan: renderLaporan };
+  if (renders[t]) renders[t]();
+}
+
+// ==================== TRANSAKSI ====================
+function addTransaction() {
+  const date   = document.getElementById('tx-date').value;
+  const cat    = document.getElementById('tx-cat').value;
+  const type   = document.getElementById('tx-type').value;
+  const desc   = document.getElementById('tx-desc').value.trim();
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  if (!date || !desc || !amount || amount <= 0) {
+    alert('Lengkapi semua field transaksi.'); return;
+  }
+  state.transactions.unshift({ id: Date.now(), date, cat, type, desc, amount });
+  save(); clearTxForm(); renderTransaksi(); renderDashboard();
+  toast('Transaksi ditambahkan');
+}
+function clearTxForm() {
+  document.getElementById('tx-desc').value = '';
+  document.getElementById('tx-amount').value = '';
+  document.getElementById('tx-date').value = today();
+}
+function deleteTx(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  state.transactions = state.transactions.filter(x => x.id !== id);
+  save(); renderTransaksi(); renderDashboard();
+  toast('Transaksi dihapus');
+}
+
+function renderTransaksi() {
+  const cat  = document.getElementById('filter-cat').value;
+  const type = document.getElementById('filter-type').value;
+  let txs = state.transactions.filter(x =>
+    (!cat || x.cat === cat) && (!type || x.type === type)
+  );
+  const el = document.getElementById('tx-table');
+  if (!txs.length) { el.innerHTML = '<div class="empty">Belum ada transaksi</div>'; return; }
+  el.innerHTML = `<table>
+    <tr>
+      <th>Tanggal</th><th>Keterangan</th><th>Kat.</th>
+      <th style="text-align:right">Jumlah</th><th></th>
+    </tr>
+    ${txs.map(x => `<tr>
+      <td style="white-space:nowrap">${x.date}</td>
+      <td>${x.desc}</td>
+      <td><span class="badge ${catColor(x.cat)}">${x.cat}</span></td>
+      <td style="text-align:right;white-space:nowrap;color:var(--${x.type==='pemasukan'?'green':'red'})">
+        ${x.type==='pemasukan'?'+':'-'}${fmt(x.amount)}
+      </td>
+      <td><button class="btn danger sm" onclick="deleteTx(${x.id})">
+        <i class="ti ti-trash"></i>
+      </button></td>
+    </tr>`).join('')}
+  </table>`;
+}
+
+// ==================== HUTANG ====================
+function calcDebt() {
+  const nom = parseFloat(document.getElementById('d-nominal').value) || 0;
+  const adm = parseFloat(document.getElementById('d-admin').value) || 0;
+  document.getElementById('d-total').value = (nom + adm) || '';
+}
+function addDebt() {
+  const name    = document.getElementById('d-name').value.trim();
+  const product = document.getElementById('d-product').value;
+  const date    = document.getElementById('d-date').value;
+  const nominal = parseFloat(document.getElementById('d-nominal').value);
+  const adminFee= parseFloat(document.getElementById('d-admin').value) || 0;
+  const total   = parseFloat(document.getElementById('d-total').value);
+  const note    = document.getElementById('d-note').value.trim();
+  if (!name || !date || !nominal || !total) {
+    alert('Lengkapi nama, produk, tanggal, nominal, dan total.'); return;
+  }
+  state.debts.unshift({ id: Date.now(), name, product, date, nominal, adminFee, total, note, status: 'aktif', paidDate: null });
+  save(); clearDebtForm(); renderHutang(); renderDashboard();
+  toast('Hutang dicatat');
+}
+function clearDebtForm() {
+  ['d-name','d-nominal','d-admin','d-total','d-note'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('d-date').value = today();
+}
+function markPaid(id) {
+  const d = state.debts.find(x => x.id === id);
+  if (!d) return;
+  d.status = 'lunas'; d.paidDate = today();
+  save(); renderHutang(); renderDashboard();
+  toast('Hutang ditandai lunas ✓');
+}
+function deleteDebt(id) {
+  if (!confirm('Hapus data hutang ini?')) return;
+  state.debts = state.debts.filter(x => x.id !== id);
+  save(); renderHutang(); renderDashboard();
+  toast('Data hutang dihapus');
+}
+
+function renderHutang() {
+  const filterStatus = document.getElementById('filter-debt-status').value;
+  let debts = state.debts.filter(x => !filterStatus || x.status === filterStatus);
+  const el = document.getElementById('debt-list');
+  if (!debts.length) {
+    el.innerHTML = `<div class="empty">Tidak ada hutang${filterStatus ? ' ' + filterStatus : ''}</div>`;
+    return;
+  }
+  el.innerHTML = debts.map(d => {
+    const daysPassed = daysDiff(d.date, today());
+    const adminNow   = d.status === 'aktif' ? calcAdminFee(d.date) : 0;
+    const totalNow   = d.total + adminNow;
+    const isOverdue  = adminNow > 0 && d.status === 'aktif';
+    const slots      = feeSlots(d.date);
+
+    return `<div class="debt-card ${isOverdue ? 'overdue' : ''}">
+      <div class="debt-header">
+        <div>
+          <div class="debt-name">${d.name}</div>
+          <div class="debt-meta">
+            ${d.product} &bull; Beli: ${d.date}
+            ${d.note ? ' &bull; ' + d.note : ''}
+          </div>
+          <div class="debt-meta" style="margin-top:3px">
+            <span class="badge ${isOverdue ? 'red' : 'gray'}">+${daysPassed} hari</span>
+            ${isOverdue ? `<span style="color:var(--red);font-size:11px;margin-left:6px">⚠ Terlambat ${Math.floor(daysPassed/5)*5} hari</span>` : ''}
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:17px;font-weight:600;color:${isOverdue ? 'var(--red)' : 'var(--text)'}">
+            ${fmt(totalNow)}
+          </div>
+          <div style="font-size:11px;color:var(--text3)">
+            Awal ${fmt(d.total)}
+            ${adminNow > 0 ? ' + admin ' + fmt(adminNow) : ''}
+          </div>
+        </div>
+      </div>
+
+      ${d.status === 'aktif' ? `
+        <div class="fee-slots">
+          ${slots.map(s => `<div class="fee-slot ${s.status}">
+            <div class="day">H+${s.day}</div>
+            <div class="amt">+${s.fee/1000}k</div>
+          </div>`).join('')}
+        </div>
+        <div class="debt-actions">
+          <button class="btn success sm" onclick="markPaid(${d.id})">
+            <i class="ti ti-check"></i> Lunas
+          </button>
+          <button class="btn danger sm" onclick="deleteDebt(${d.id})">
+            <i class="ti ti-trash"></i> Hapus
+          </button>
+        </div>
+      ` : `
+        <div class="debt-meta" style="color:var(--green);margin-top:6px">
+          <i class="ti ti-check"></i> Lunas pada ${d.paidDate}
+        </div>
+        <div class="debt-actions">
+          <button class="btn danger sm" onclick="deleteDebt(${d.id})">
+            <i class="ti ti-trash"></i> Hapus
+          </button>
+        </div>
+      `}
+    </div>`;
+  }).join('');
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const txs = state.transactions;
+  const totalIn  = txs.filter(x => x.type === 'pemasukan').reduce((s, x) => s + x.amount, 0);
+  const totalOut = txs.filter(x => x.type === 'pengeluaran').reduce((s, x) => s + x.amount, 0);
+  const profit   = totalIn - totalOut;
+  const activeDebts  = state.debts.filter(x => x.status === 'aktif');
+  const totalDebt    = activeDebts.reduce((s, x) => s + x.total + calcAdminFee(x.date), 0);
+  const overdueDebts = activeDebts.filter(x => calcAdminFee(x.date) > 0);
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat"><div class="stat-label">Total Pemasukan</div><div class="stat-val green">${fmt(totalIn)}</div></div>
+    <div class="stat"><div class="stat-label">Total Pengeluaran</div><div class="stat-val red">${fmt(totalOut)}</div></div>
+    <div class="stat"><div class="stat-label">Laba Bersih</div><div class="stat-val ${profit >= 0 ? 'green' : 'red'}">${fmt(profit)}</div></div>
+    <div class="stat"><div class="stat-label">Hutang Aktif</div><div class="stat-val amber">${fmt(totalDebt)}</div></div>
+  `;
+
+  const recentEl = document.getElementById('recent-tx');
+  const recent = txs.slice(0, 5);
+  if (!recent.length) { recentEl.innerHTML = '<div class="empty">Belum ada transaksi</div>'; }
+  else {
+    recentEl.innerHTML = `<table>
+      <tr><th>Tanggal</th><th>Keterangan</th><th>Kat.</th><th style="text-align:right">Jumlah</th></tr>
+      ${recent.map(x => `<tr>
+        <td style="white-space:nowrap">${x.date}</td>
+        <td>${x.desc}</td>
+        <td><span class="badge ${catColor(x.cat)}">${x.cat}</span></td>
+        <td style="text-align:right;white-space:nowrap;color:var(--${x.type==='pemasukan'?'green':'red'})">
+          ${x.type==='pemasukan'?'+':'-'}${fmt(x.amount)}
+        </td>
+      </tr>`).join('')}
+    </table>`;
+  }
+
+  const dueEl = document.getElementById('due-debts');
+  if (!overdueDebts.length) { dueEl.innerHTML = '<div class="empty">Tidak ada hutang terlambat</div>'; }
+  else {
+    dueEl.innerHTML = `<table>
+      <tr><th>Nama</th><th>Produk</th><th>Hari</th><th style="text-align:right">Tagihan awal</th><th style="text-align:right">+Admin</th><th style="text-align:right">Total skrg</th></tr>
+      ${overdueDebts.map(x => {
+        const adm = calcAdminFee(x.date);
+        const d   = daysDiff(x.date, today());
+        return `<tr>
+          <td>${x.name}</td>
+          <td>${x.product}</td>
+          <td><span class="badge red">+${d}h</span></td>
+          <td style="text-align:right">${fmt(x.total)}</td>
+          <td style="text-align:right;color:var(--red)">+${fmt(adm)}</td>
+          <td style="text-align:right;font-weight:600">${fmt(x.total+adm)}</td>
+        </tr>`;
+      }).join('')}
+    </table>`;
+  }
+}
+
+// ==================== LAPORAN ====================
+function setThisMonth() {
+  const nd = new Date();
+  document.getElementById('rep-from').value = new Date(nd.getFullYear(), nd.getMonth(), 1).toISOString().slice(0, 10);
+  document.getElementById('rep-to').value = today();
+  renderLaporan();
+}
+function setAllTime() {
+  document.getElementById('rep-from').value = '';
+  document.getElementById('rep-to').value = '';
+  renderLaporan();
+}
+function renderLaporan() {
+  const from = document.getElementById('rep-from').value;
+  const to   = document.getElementById('rep-to').value;
+  let txs = state.transactions;
+  if (from) txs = txs.filter(x => x.date >= from);
+  if (to)   txs = txs.filter(x => x.date <= to);
+
+  const totalIn  = txs.filter(x => x.type === 'pemasukan').reduce((s, x) => s + x.amount, 0);
+  const totalOut = txs.filter(x => x.type === 'pengeluaran').reduce((s, x) => s + x.amount, 0);
+  const profit   = totalIn - totalOut;
+
+  document.getElementById('rep-stats').innerHTML = `
+    <div class="stat"><div class="stat-label">Pemasukan</div><div class="stat-val green">${fmt(totalIn)}</div></div>
+    <div class="stat"><div class="stat-label">Pengeluaran</div><div class="stat-val red">${fmt(totalOut)}</div></div>
+    <div class="stat"><div class="stat-label">Laba</div><div class="stat-val ${profit >= 0 ? 'green' : 'red'}">${fmt(profit)}</div></div>
+    <div class="stat"><div class="stat-label">Jumlah transaksi</div><div class="stat-val">${txs.length}</div></div>
+  `;
+
+  const cats = ['pulsa', 'ewallet', 'game', 'lainnya'];
+  const catData = cats.map(c => ({
+    cat: c,
+    masuk:  txs.filter(x => x.cat === c && x.type === 'pemasukan').reduce((s, x) => s + x.amount, 0),
+    keluar: txs.filter(x => x.cat === c && x.type === 'pengeluaran').reduce((s, x) => s + x.amount, 0),
+    n: txs.filter(x => x.cat === c).length
+  })).filter(c => c.n > 0);
+
+  const catEl = document.getElementById('rep-cat');
+  catEl.innerHTML = !catData.length ? '<div class="empty">Tidak ada data</div>'
+    : `<table>
+      <tr><th>Kategori</th><th style="text-align:right">Pemasukan</th><th style="text-align:right">Pengeluaran</th><th style="text-align:right">Selisih</th><th style="text-align:right">Tx</th></tr>
+      ${catData.map(c => `<tr>
+        <td><span class="badge ${catColor(c.cat)}">${c.cat}</span></td>
+        <td style="text-align:right;color:var(--green)">${fmt(c.masuk)}</td>
+        <td style="text-align:right;color:var(--red)">${fmt(c.keluar)}</td>
+        <td style="text-align:right;font-weight:600;color:var(--${c.masuk-c.keluar>=0?'green':'red'})">${fmt(c.masuk-c.keluar)}</td>
+        <td style="text-align:right">${c.n}</td>
+      </tr>`).join('')}
+    </table>`;
+
+  const detEl = document.getElementById('rep-detail');
+  detEl.innerHTML = !txs.length ? '<div class="empty">Tidak ada transaksi</div>'
+    : `<table>
+      <tr><th>Tanggal</th><th>Keterangan</th><th>Kat.</th><th style="text-align:right">Jumlah</th></tr>
+      ${txs.slice(0, 100).map(x => `<tr>
+        <td style="white-space:nowrap">${x.date}</td>
+        <td>${x.desc}</td>
+        <td><span class="badge ${catColor(x.cat)}">${x.cat}</span></td>
+        <td style="text-align:right;white-space:nowrap;color:var(--${x.type==='pemasukan'?'green':'red'})">
+          ${x.type==='pemasukan'?'+':'-'}${fmt(x.amount)}
+        </td>
+      </tr>`).join('')}
+    </table>${txs.length > 100 ? `<div class="note" style="margin-top:8px">Tampil 100 dari ${txs.length} transaksi</div>` : ''}`;
+}
+
+// ==================== HELPER ====================
+function catColor(cat) {
+  return { pulsa: 'blue', ewallet: 'green', game: 'amber', lainnya: 'gray' }[cat] || 'gray';
+}
+
+// ==================== INIT ====================
+load();
+document.getElementById('tx-date').value = today();
+document.getElementById('d-date').value  = today();
+setThisMonth();
+renderDashboard();
+</script>
+</body>
+</html>
